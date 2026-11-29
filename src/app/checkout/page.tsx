@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { OrderPlaced, type PlacedOrder } from "@/components/OrderPlaced";
 import { useCart, useHydrated } from "@/store/cart";
 import { useCatalog } from "@/lib/useCatalog";
 import { areaDistance, deliveryCharge, priceLines } from "@/lib/pricing";
@@ -24,8 +24,9 @@ const PAY: { id: PaymentMethod; label: string; note: string }[] = [
 
 export default function CheckoutPage() {
   const hydrated = useHydrated();
-  const router = useRouter();
   const { lines, clear } = useCart();
+  // Set once the order is accepted. The confirmation renders from this, so emptying the cart can never hide it.
+  const [placed, setPlaced] = useState<PlacedOrder | null>(null);
   const { products } = useCatalog();
   const commerce = useCommerce();
   const [area, setArea] = useState("");
@@ -183,6 +184,7 @@ export default function CheckoutPage() {
     trackInitiateCheckout({ items, subtotal, currency: "BDT" });
   }, [products, lines]);
 
+  if (placed) return <OrderPlaced order={placed} />;
   if (!hydrated || !products || !commerce) return <div className="container-page py-20 text-sm text-ink-soft" role="status">Loading checkout…</div>;
   if (lines.length === 0)
     return <div className="container-page flex flex-col items-center py-24 text-center"><h1 className="text-3xl">Nothing to check out</h1><p className="mt-2 text-ink-soft">Your cart is empty.</p><ButtonLink href="/shop" className="mt-7 px-8">Browse the shop</ButtonLink></div>;
@@ -265,8 +267,9 @@ export default function CheckoutPage() {
         }).catch(() => {});
       }
 
+      setPlaced({ reference: data.reference, total: Number(data.total), paymentMethod: pay, deliveryStatus: data.deliveryStatus });
       clear();
-      router.push(`/order/${data.reference}`);
+      if (typeof window !== "undefined") window.scrollTo({ top: 0 });
     } catch { setError("Network problem. Please try again; you won't be charged twice."); }
     finally { setBusy(false); }
   }
