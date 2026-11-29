@@ -1,28 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
-import { z } from "zod";
 import { verifyHmacSignature } from "@/lib/server-hmac";
 import { loadSigningKeys, SyncConfigError } from "@/lib/sync-config";
+import { buildOrderUpdate, statusPayloadSchema } from "@/lib/orderStatusSync";
 
 export const dynamic = "force-dynamic";
-
-const statusPayloadSchema = z.object({
-  orderRef: z.string().min(1),
-  status: z.enum([
-    "pending_confirmation",
-    "accepted",
-    "confirmed",
-    "processing",
-    "ready",
-    "dispatched",
-    "delivered",
-    "on_hold",
-    "rejected",
-    "cancelled",
-  ]),
-  salesOrderId: z.string().optional().nullable(),
-  reason: z.string().optional().nullable(),
-  timestamp: z.string().optional(),
-});
 
 export async function POST(req: Request) {
   let keys;
@@ -86,29 +67,34 @@ export async function POST(req: Request) {
     );
   }
 
-  const { orderRef, status, salesOrderId, reason } = parsed.data;
+  const payload = parsed.data;
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (url && serviceKey) {
-    try {
-      const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-      const updateData: Record<string, unknown> = {
-        status,
-        updated_at: new Date().toISOString(),
-      };
-      if (salesOrderId) updateData.erp_sales_order_id = salesOrderId;
-      if (reason) updateData.rejection_reason = reason;
-
-      const { error } = await db.from("web_orders").update(updateData).eq("order_ref", orderRef);
-      if (error) {
-        console.warn("[order-status] web_orders update error:", error.message);
-      }
-    } catch (err) {
-      console.warn("[order-status] database update exception:", err);
-    }
+  if (!url || !serviceKey) {
+    // Never report success when nothing was stored: the ERP will retry.
+    console.error("[order-status] database is not configured");
+    return Response.json({ error: "Order store is not configured" }, { status: 503 });
   }
 
-  return Response.json({ ok: true, orderRef, status, updated: true });
+  try {
+    const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await db
+      .from("web_orders")
+      .update(buildOrderUpdate(payload))
+      .eq("order_ref", payload.orderRef)
+      .select("id");
+    if (error) {
+      console.error("[order-status] web_orders update failed:", error.message);
+      return Response.json({ error: "Could not store the order status" }, { status: 503 });
+    }
+    if (!data || data.length === 0) {
+      return Response.json({ error: "Order not found" }, { status: 404 });
+    }
+  } catch (err) {
+    console.error("[order-status] database update exception:", err);
+    return Response.json({ error: "Could not store the order status" }, { status: 503 });
+  }
+
+  return Response.json({ ok: true, orderRef: payload.orderRef, status: payload.status, paymentStatus: payload.paymentStatus ?? null, updated: true });
 }

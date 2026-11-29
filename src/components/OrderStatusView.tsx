@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import type { CartLine } from "@/lib/domain/types";
 import { useCatalog } from "@/lib/useCatalog";
 import { taka } from "@/lib/format";
+import { PAYMENT_METHOD_LABEL, TRACKING_STEPS, paymentText, trackingIndex } from "@/lib/orderTracking";
 
 export interface TrackedOrder {
   reference: string; status: string; createdAt: string; subtotal: number;
@@ -10,21 +11,14 @@ export interface TrackedOrder {
   paymentStatus?: string; deliveryStatus?: string; deliveryDate?: string;
 }
 
-const PAY_LABEL: Record<string, string> = { cod: "Cash on delivery", bkash: "bKash", nagad: "Nagad", card: "Card" };
-const PAY_STATUS: Record<string, string> = { unpaid: "Unpaid", paid: "Paid", failed: "Payment failed", refunded: "Refunded" };
-
-// Mirrors the ERP's sales-order progression. A new web order starts at "Order received"
-// (pending confirmation) and only advances when ERP staff confirm and process it.
-const STEPS = [
-  { key: "pending_confirmation", label: "Order received" }, { key: "confirmed", label: "Confirmed" },
-  { key: "processing", label: "Processing" }, { key: "ready", label: "Ready for dispatch" },
-  { key: "dispatched", label: "Out for delivery" }, { key: "delivered", label: "Delivered" },
-];
+// Mirrors the ERP's sales-order progression (see lib/orderTracking). A new web order starts at "Order received"
+// and only advances when ERP staff confirm, prepare, dispatch and deliver it.
+const STEPS = TRACKING_STEPS;
 
 export function OrderStatusView({ order }: { order: TrackedOrder }) {
   const { products } = useCatalog();
   const stopped = ["cancelled", "rejected", "on_hold"].includes(order.status);
-  const idx = Math.max(0, STEPS.findIndex((s) => s.key === order.status));
+  const idx = trackingIndex(order.status);
 
   return (
     <div className="card p-6">
@@ -64,12 +58,8 @@ export function OrderStatusView({ order }: { order: TrackedOrder }) {
           <div className="flex justify-between border-t border-hairline pt-2">
             <dt>Payment</dt>
             <dd data-testid="payment-status">
-              {PAY_LABEL[order.paymentMethod] ?? order.paymentMethod} ·{" "}
-              <span className="font-semibold">
-                {order.paymentMethod === "cod" && order.paymentStatus === "unpaid"
-                  ? "Pay upon delivery"
-                  : (PAY_STATUS[order.paymentStatus] ?? order.paymentStatus)}
-              </span>
+              {PAYMENT_METHOD_LABEL[order.paymentMethod] ?? order.paymentMethod} ·{" "}
+              <span className="font-semibold">{paymentText(order.paymentMethod, order.paymentStatus)}</span>
             </dd>
           </div>
         )}
