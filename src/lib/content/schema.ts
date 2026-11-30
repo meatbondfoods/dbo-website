@@ -6,6 +6,13 @@ const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a 6-digit hex colour like
 const link = z.string().trim().regex(/^(\/(?!\/)[A-Za-z0-9/_\-?=&#.]*|https:\/\/[^\s]+)$/, "Use a path like /shop or a full https:// link");
 const optLink = z.union([z.literal(""), link]);
 const optHttps = z.union([z.literal(""), z.string().trim().regex(/^https:\/\/[^\s]+$/, "Use a full https:// link")]);
+const optMessenger = z.union([
+  z.literal(""),
+  z.string().trim().max(240).refine(
+    (s) => !/^(javascript|data|vbscript):/i.test(s) && !/^http:\/\//i.test(s) && !/\s/.test(s) && (!s.includes("://") || /^https:\/\//i.test(s)),
+    "Use a full https:// link or a Facebook Page ID/username without spaces",
+  ),
+]);
 // An image is either a path inside this site (/uploads/x.png) or an https:// URL (Supabase Storage in production). Blank = none.
 const media = z.union([
   z.literal(""),
@@ -34,9 +41,13 @@ export const themeSchema = z.object({
 export const siteSchema = z.object({
   announcement: z.string().trim().max(140),
   phone: z.string().trim().max(30),
+  whatsapp: z.string().trim().max(30).default("01585448992"),
   email: z.union([z.literal(""), z.string().trim().email().max(120)]),
   address: z.string().trim().max(200),
   facebook: optHttps, instagram: optHttps, youtube: optHttps,
+  messengerPage: optMessenger.default("https://www.facebook.com/meatbondfoods"),
+  showChatButton: z.boolean().default(true),
+  businessHours: z.string().trim().max(80).default("10:00–20:00 (Daily)"),
   footerBlurb: z.string().trim().max(240),
 });
 

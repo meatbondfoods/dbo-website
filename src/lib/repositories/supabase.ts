@@ -401,6 +401,7 @@ export class SupabaseOrderRepository implements OrderRepository {
   }
 
   private mapDbRowToOrder(row: any): Order {
+    const hasRider = Boolean(row.rider_id || row.rider_name || row.rider_phone || row.delivery_number || row.vehicle_number);
     return {
       id: row.id,
       reference: row.order_ref,
@@ -412,6 +413,19 @@ export class SupabaseOrderRepository implements OrderRepository {
       paymentStatus: row.payment_status,
       deliveryStatus: row.delivery_status,
       deliveryDate: row.delivery_date ? String(row.delivery_date).split("T")[0] : undefined,
+      stepTimestamps:
+        row.step_timestamps && typeof row.step_timestamps === "object"
+          ? (row.step_timestamps as Record<string, string>)
+          : undefined,
+      rider: hasRider
+        ? {
+            id: row.rider_id || null,
+            name: row.rider_name || null,
+            phone: row.rider_phone || null,
+            vehicleNumber: row.vehicle_number || null,
+            deliveryNumber: row.delivery_number || null,
+          }
+        : null,
       customerId: row.web_customer_id || undefined,
       idempotencyKey: row.idempotency_key,
       input: {

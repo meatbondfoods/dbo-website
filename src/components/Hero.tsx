@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Pause, Play, ShieldCheck, Snowflake, Sparkles } from "lucide-react";
+import { ArrowRight, Pause, Play, ShieldCheck, Snowflake, Sparkles, Tag } from "lucide-react";
+import Link from "next/link";
 import type { ContentMap, DeliveryConfig } from "@/lib/content/schema";
 import { ButtonLink } from "./ui/Button";
 
@@ -153,6 +154,19 @@ export function Hero({ hero, commerce }: HeroProps) {
               <Sparkles size={16} className="text-gold" aria-hidden="true" /> Packed Fresh to Order
             </span>
           </div>
+
+          {/* Hero Offer Banner */}
+          <Link
+            href="/shop?offers=1"
+            data-testid="hero-offer-banner"
+            className="mt-5 inline-flex flex-wrap items-center gap-2.5 rounded-xl border border-gold/50 bg-gold/20 px-4 py-2.5 text-xs sm:text-sm font-bold text-white backdrop-blur-md transition-colors hover:bg-gold/30"
+          >
+            <Tag size={16} className="text-gold shrink-0" aria-hidden="true" />
+            <span>Special Offer Prices Live Now — Save on Fresh Poultry &amp; Cuts</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-extrabold text-deep">
+              View Offers <ArrowRight size={12} aria-hidden="true" />
+            </span>
+          </Link>
 
           {/* Action Buttons */}
           <div className="mt-8 flex flex-wrap items-center gap-4">

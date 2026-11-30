@@ -17,8 +17,16 @@ export const DEFAULTS: ContentMap = {
   },
   site: {
     announcement: "Free delivery within 7 km in Chattagram · Cash on delivery available",
-    phone: "", email: "", address: "Chandgaon, Chattagram",
-    facebook: "", instagram: "", youtube: "",
+    phone: "01585448992",
+    whatsapp: "01585448992",
+    email: "meatbondfoods@gmail.com",
+    address: "Chandgaon, Chattagram",
+    facebook: "https://www.facebook.com/meatbondfoods",
+    instagram: "",
+    youtube: "",
+    messengerPage: "https://www.facebook.com/meatbondfoods",
+    showChatButton: true,
+    businessHours: "10:00–20:00 (Daily)",
     footerBlurb: "Premium meat, poultry and food shopping from MeatBond Foods, packed with care and delivered across Chattagram. Free delivery within 7 km.",
   },
   commerce: {

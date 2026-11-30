@@ -16,7 +16,7 @@ before(async () => {
 });
 
 test("the fixture's chain lists every numbered website migration", () => {
-  assert.deepEqual(WEBSITE_CHAIN, ["101_web_customers.sql", "103_website_order_inbox.sql", "104_catalog_projection.sql", "105_order_dispatch_queue.sql", "106_customer_tables_rls.sql"]);
+  assert.deepEqual(WEBSITE_CHAIN, ["101_web_customers.sql", "103_website_order_inbox.sql", "104_catalog_projection.sql", "105_order_dispatch_queue.sql", "106_customer_tables_rls.sql", "109_site_settings.sql"]);
 });
 
 test("every website migration applies from an empty database with nothing from the ERP", async () => {
@@ -129,7 +129,7 @@ test("rollbacks reverse the chain (106 -> 101) and the chain re-applies", async 
   await assert.rejects(() => fresh.exec(mig("106_customer_tables_rls_rollback.sql")), /Refusing to re-open customer data/);
   await fresh.exec("rollback");
   await fresh.exec(`set app.confirm_reopen_customer_data='yes'; set app.confirm_drop_unsent_orders='yes'; set app.confirm_catalog_projection_drop='yes'; set app.confirm_drop_web_customers='yes';`);
-  const order = ["106_customer_tables_rls_rollback.sql", "105_order_dispatch_queue_rollback.sql", "104_catalog_projection_rollback.sql", "103_website_order_inbox_rollback.sql", "101_web_customers_rollback.sql"];
+  const order = ["109_site_settings_rollback.sql", "106_customer_tables_rls_rollback.sql", "105_order_dispatch_queue_rollback.sql", "104_catalog_projection_rollback.sql", "103_website_order_inbox_rollback.sql", "101_web_customers_rollback.sql"];
   const failed: string[] = [];
   for (const r of order) {
     try { await fresh.exec(mig(r)); } catch (e) { failed.push(`${r}: ${String((e as Error).message).slice(0, 160)}`); await fresh.exec("rollback").catch(() => undefined); }

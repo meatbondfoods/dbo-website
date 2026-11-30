@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { verifyHmacSignature } from "@/lib/server-hmac";
 import { loadSigningKeys, SyncConfigError } from "@/lib/sync-config";
 import { buildOrderUpdate, statusPayloadSchema } from "@/lib/orderStatusSync";
+import { dispatchCustomerOrderNotification } from "@/lib/customer-notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,6 @@ export async function POST(req: Request) {
     return Response.json({ error: "Failed to read request body" }, { status: 400 });
   }
 
-  // Verify HMAC signature across candidate keys
   const candidates = keyId ? keys.filter((k) => k.keyId === keyId) : keys;
   let verified = false;
   let authReason: string | undefined;
@@ -53,7 +53,6 @@ export async function POST(req: Request) {
     return Response.json({ error: "Malformed JSON" }, { status: 400 });
   }
 
-  // Support both raw status payload and envelope wrapped payload
   const candidatePayload =
     json && typeof json === "object" && "payload" in json
       ? (json as Record<string, unknown>).payload
@@ -72,24 +71,64 @@ export async function POST(req: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) {
-    // Never report success when nothing was stored: the ERP will retry.
     console.error("[order-status] database is not configured");
     return Response.json({ error: "Order store is not configured" }, { status: 503 });
   }
 
   try {
     const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data, error } = await db
+    const { data: existingRow } = await db
       .from("web_orders")
-      .update(buildOrderUpdate(payload))
+      .select("id, status, step_timestamps, delivery_phone, customer_email, rider_name, rider_phone")
+      .eq("order_ref", payload.orderRef)
+      .maybeSingle();
+
+    const existingSteps =
+      existingRow && typeof existingRow.step_timestamps === "object" && existingRow.step_timestamps !== null
+        ? (existingRow.step_timestamps as Record<string, string>)
+        : null;
+
+    const updateDoc = buildOrderUpdate(payload, new Date(), existingSteps);
+    let { data, error } = await db
+      .from("web_orders")
+      .update(updateDoc)
       .eq("order_ref", payload.orderRef)
       .select("id");
+
+    // Backward-compatible fallback if migration 110 columns do not yet exist in production DB
+    if (error && /column .* does not exist/i.test(error.message)) {
+      const minimalUpdate = buildOrderUpdate({
+        orderRef: payload.orderRef,
+        status: payload.status,
+        paymentStatus: payload.paymentStatus,
+      });
+      const retry = await db
+        .from("web_orders")
+        .update(minimalUpdate)
+        .eq("order_ref", payload.orderRef)
+        .select("id");
+      data = retry.data;
+      error = retry.error;
+    }
+
     if (error) {
       console.error("[order-status] web_orders update failed:", error.message);
       return Response.json({ error: "Could not store the order status" }, { status: 503 });
     }
     if (!data || data.length === 0) {
       return Response.json({ error: "Order not found" }, { status: 404 });
+    }
+
+    if (existingRow?.status !== payload.status) {
+      await dispatchCustomerOrderNotification({
+        db,
+        orderRef: payload.orderRef,
+        status: payload.status,
+        customerEmail: existingRow?.customer_email ?? null,
+        customerPhone: existingRow?.delivery_phone ?? null,
+        riderName: payload.rider?.name ?? existingRow?.rider_name ?? null,
+        riderPhone: payload.rider?.phone ?? existingRow?.rider_phone ?? null,
+      });
     }
   } catch (err) {
     console.error("[order-status] database update exception:", err);
