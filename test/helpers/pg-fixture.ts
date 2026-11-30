@@ -16,6 +16,7 @@ export const WEBSITE_CHAIN = [
   "104_catalog_projection.sql",
   "105_order_dispatch_queue.sql",
   "106_customer_tables_rls.sql",
+  "109_site_settings.sql",
 ];
 
 /** An empty database shaped like a hosted Supabase project (API roles + the auth schema). */

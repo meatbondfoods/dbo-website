@@ -4,11 +4,13 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
+import { ChatWidget } from "@/components/ChatWidget";
 import { PreviewBanner } from "@/components/PreviewBanner";
 import { PublicOnly } from "@/components/PublicOnly";
 import { MetaPixel } from "@/components/MetaPixel";
 import { getRepositories } from "@/lib/repositories";
-import { pageContent } from "@/lib/content/server";
+import { getStorefront, pageContent } from "@/lib/content/server";
+import { getResolvedSiteSettings } from "@/lib/site-settings";
 import { themeCss } from "@/lib/content/themeCss";
 import { draftMode } from "next/headers";
 import { getContent } from "@/lib/content/store";
@@ -41,8 +43,15 @@ export function generateMetadata(): Metadata {
 export const viewport: Viewport = { themeColor: "#124C32", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [categories, theme, site, nav, brand, { isEnabled: preview }] = await Promise.all([
-    getRepositories().catalog.listCategories(), pageContent("theme"), pageContent("site"), pageContent("navigation"), pageContent("brand"), draftMode(),
+  const [categories, storefront, theme, site, commerce, nav, brand, { isEnabled: preview }] = await Promise.all([
+    getRepositories().catalog.listCategories(),
+    getStorefront().catch(() => ({ categories: [], visible: [] })),
+    pageContent("theme"),
+    getResolvedSiteSettings(),
+    pageContent("commerce"),
+    pageContent("navigation"),
+    pageContent("brand"),
+    draftMode(),
   ]);
   return (
     <html lang="en" className={sans.variable}>
@@ -55,6 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main" className="flex-1">{children}</main>
         <PublicOnly><Footer categories={categories} site={site} logo={brand} /></PublicOnly>
         <PublicOnly><CartDrawer /></PublicOnly>
+        <PublicOnly><ChatWidget initialSite={site} initialCommerce={commerce} initialProducts={storefront.visible} /></PublicOnly>
       </body>
     </html>
   );
