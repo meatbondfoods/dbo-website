@@ -5,9 +5,10 @@ import { ShopClient } from "./ShopClient";
 export const metadata: Metadata = { title: "Shop" };
 export const dynamic = "force-dynamic";
 
-export default async function ShopPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string }> }) {
-  const { category, q } = await searchParams;
+export default async function ShopPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string; offers?: string }> }) {
+  const { category, q, offers } = await searchParams;
   const { categories, visible: products } = await getStorefront();
+  const initialOffers = offers === "1" || offers === "true";
   return (
     <>
       <div className="border-b border-hairline bg-gradient-to-br from-mint-light via-white to-mint-light/50">
@@ -33,7 +34,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       </div>
       <div className="container-page py-10">
         {/* key remounts the client when the URL's category/search changes (header search, category links) */}
-        <ShopClient key={`${category ?? ""}|${q ?? ""}`} categories={categories} products={products} initialCategory={category ?? ""} initialQuery={q ?? ""} />
+        <ShopClient key={`${category ?? ""}|${q ?? ""}|${initialOffers}`} categories={categories} products={products} initialCategory={category ?? ""} initialQuery={q ?? ""} initialOffers={initialOffers} />
       </div>
     </>
   );

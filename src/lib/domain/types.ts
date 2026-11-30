@@ -32,9 +32,19 @@ export interface OrderInput {
   customer: { name: string; phone: string; email?: string };
   address: Address; paymentMethod: PaymentMethod; lines: CartLine[];
 }
+export interface RiderInfo {
+  id?: string | null;
+  name?: string | null;
+  phone?: string | null;
+  vehicleNumber?: string | null;
+  deliveryNumber?: string | null;
+}
+
 export interface Order {
   id: string; reference: string; status: OrderStatus; createdAt: string;
   subtotal: number; deliveryCharge: number; total: number; input: OrderInput; idempotencyKey: string;
   paymentStatus: PaymentStatus; deliveryStatus: "calculated" | "to_be_confirmed"; customerId?: string;
   deliveryDate?: string;
+  stepTimestamps?: Record<string, string>;
+  rider?: RiderInfo | null;
 }

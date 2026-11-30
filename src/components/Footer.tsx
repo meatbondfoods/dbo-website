@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Facebook, Instagram, Mail, MapPin, MessageCircle, Phone, Youtube } from "lucide-react";
+import { Clock, Facebook, Instagram, Mail, MapPin, MessageCircle, Phone, Youtube } from "lucide-react";
 import type { Category } from "@/lib/domain/types";
 import type { ContentMap } from "@/lib/content/schema";
 import { buildMessengerUrl, buildWhatsAppUrl } from "@/lib/chat-assistant";
@@ -49,6 +49,7 @@ export function Footer({ categories, site, logo }: { categories: Category[]; sit
               )}
               {site.email && <li className="flex gap-2.5"><Mail size={16} className="mt-0.5 shrink-0 text-gold" aria-hidden /><a href={`mailto:${site.email}`} className="break-all hover:underline">{site.email}</a></li>}
               {site.address && <li className="flex gap-2.5"><MapPin size={16} className="mt-0.5 shrink-0 text-gold" aria-hidden /><span>{site.address}</span></li>}
+              <li className="flex gap-2.5"><Clock size={16} className="mt-0.5 shrink-0 text-gold" aria-hidden /><span>Hours: {site.businessHours || "10:00–20:00 (Daily)"}</span></li>
             </ul>
           ) : <p className="mt-4 text-sm text-white/80">MeatBond Foods Processing Facility · Chandgaon, Chattogram. <Link href="/contact" className="font-semibold text-white underline underline-offset-4">Contact support</Link></p>}
           {site.showChatButton !== false && (

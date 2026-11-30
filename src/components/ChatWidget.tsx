@@ -251,23 +251,38 @@ export function ChatWidget({
         </section>
       )}
 
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Close Messenger chat" : "Open Messenger chat"}
-        aria-expanded={open}
-        data-testid="floating-chat-button"
-        className="flex h-14 items-center gap-2.5 rounded-full bg-[#0084FF] px-4 text-white shadow-lift transition-transform hover:scale-105 hover:bg-[#0073E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0084FF]"
-      >
-        {open ? (
-          <X size={22} aria-hidden />
-        ) : (
-          <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 fill-current" aria-hidden="true">
-            <path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.912 1.447 5.512 3.713 7.21V22l3.4-1.866c.896.248 1.844.382 2.887.382 5.523 0 10-4.145 10-9.273C22 6.145 17.523 2 12 2zm.993 12.487-2.548-2.717-4.97 2.717 5.468-5.805 2.61 2.717 4.908-2.717-5.468 5.805z" />
-          </svg>
+      <div className="flex flex-col items-end gap-2.5">
+        {whatsappUrl && !open && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Chat on WhatsApp (${site.whatsapp || site.phone})`}
+            data-testid="floating-whatsapp-button"
+            className="flex h-12 items-center gap-2 rounded-full bg-[#25D366] px-4 text-white shadow-lift transition-transform hover:scale-105 hover:bg-[#1EB954] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#25D366]"
+          >
+            <MessageCircle size={19} aria-hidden />
+            <span className="text-xs font-bold">WhatsApp</span>
+          </a>
         )}
-        <span className="text-sm font-bold">{open ? "Close" : "Chat"}</span>
-      </button>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? "Close Messenger chat" : "Open Messenger chat"}
+          aria-expanded={open}
+          data-testid="floating-chat-button"
+          className="flex h-14 items-center gap-2.5 rounded-full bg-[#0084FF] px-4 text-white shadow-lift transition-transform hover:scale-105 hover:bg-[#0073E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0084FF]"
+        >
+          {open ? (
+            <X size={22} aria-hidden />
+          ) : (
+            <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 fill-current" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.912 1.447 5.512 3.713 7.21V22l3.4-1.866c.896.248 1.844.382 2.887.382 5.523 0 10-4.145 10-9.273C22 6.145 17.523 2 12 2zm.993 12.487-2.548-2.717-4.97 2.717 5.468-5.805 2.61 2.717 4.908-2.717-5.468 5.805z" />
+            </svg>
+          )}
+          <span className="text-sm font-bold">{open ? "Close" : "Chat"}</span>
+        </button>
+      </div>
     </div>
   );
 }

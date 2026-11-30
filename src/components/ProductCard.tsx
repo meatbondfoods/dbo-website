@@ -14,9 +14,11 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const add = useCart((s) => s.add);
   const openDrawer = useUI((s) => s.openDrawer);
   const [added, setAdded] = useState(false);
-  const option = product.options[0];
-  const soldOut = product.availability === "out_of_stock";
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const option = product.options[selectedIdx] ?? product.options[0];
+  const soldOut = product.availability === "out_of_stock" || option.isAvailable === false;
   const lowStock = product.availability === "low_stock";
+  const isBestSeller = product.tags?.includes("bestseller");
   const href = `/product/${product.slug}`;
   const hasOffer = option.compareAtPrice != null && option.compareAtPrice > option.price;
   const offerPct = hasOffer && option.compareAtPrice
@@ -62,6 +64,10 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             <span className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-deep shadow-sm">
               {product.badge}
             </span>
+          ) : isBestSeller ? (
+            <span className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-deep shadow-sm">
+              Best Seller
+            </span>
           ) : hasOffer ? (
             <span className="absolute left-3 top-3 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
               {offerPct}% OFF
@@ -89,10 +95,28 @@ export function ProductCard({ product, priority = false }: { product: Product; p
 
         {/* Card Body */}
         <div className="p-4 sm:p-5">
-          {/* Pack size & portion tag */}
-          <p className="text-[11px] font-bold uppercase tracking-wider text-leaf">
-            {product.options.length > 1 ? `Starting from ${option.label}` : option.label}
-          </p>
+          {/* Pack size & portion selector */}
+          {product.options.length > 1 ? (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Pack weight for ${product.name}`}>
+              {product.options.map((opt, idx) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setSelectedIdx(idx)}
+                  aria-pressed={idx === selectedIdx}
+                  className={`rounded-md border px-2 py-0.5 text-[11px] font-bold transition-colors ${
+                    idx === selectedIdx
+                      ? "border-brand bg-brand text-white"
+                      : "border-hairline bg-canvas text-ink hover:border-brand"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[11px] font-bold uppercase tracking-wider text-leaf">{option.label}</p>
+          )}
 
           {/* Product Name */}
           <h3 className="mt-1 text-base sm:text-lg font-bold text-deep leading-snug line-clamp-2 min-h-[2.75rem] transition-colors group-hover:text-brand">

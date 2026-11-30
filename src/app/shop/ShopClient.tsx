@@ -8,16 +8,25 @@ import { Button } from "@/components/ui/Button";
 
 type Sort = "featured" | "offers" | "price-asc" | "price-desc" | "rating";
 
-export function ShopClient({ categories, products, initialCategory, initialQuery }: {
-  categories: Category[]; products: Product[]; initialCategory: string; initialQuery: string;
+const QUICK_CUT_CHIPS = [
+  { label: "Whole Chicken", q: "Whole Chicken" },
+  { label: "Curry Cut", q: "Curry Cut" },
+  { label: "Roast Cut", q: "Roast" },
+  { label: "Drumsticks", q: "Drumstick" },
+  { label: "Sonali", q: "Sonali" },
+  { label: "Liver", q: "Liver" },
+];
+
+export function ShopClient({ categories, products, initialCategory, initialQuery, initialOffers = false }: {
+  categories: Category[]; products: Product[]; initialCategory: string; initialQuery: string; initialOffers?: boolean;
 }) {
   const maxPrice = Math.max(0, ...products.map((p) => lowestPrice(p.options)));
   const [category, setCategory] = useState(initialCategory);
   const [query, setQuery] = useState(initialQuery);
-  const [sort, setSort] = useState<Sort>("featured");
+  const [sort, setSort] = useState<Sort>(initialOffers ? "offers" : "featured");
   const [price, setPrice] = useState(maxPrice);
   const [inStockOnly, setInStockOnly] = useState(false);
-  const [offersOnly, setOffersOnly] = useState(false);
+  const [offersOnly, setOffersOnly] = useState(initialOffers);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const hasDiscount = (p: Product) => p.options.some((o) => o.compareAtPrice != null && o.compareAtPrice > o.price);
@@ -74,6 +83,35 @@ export function ShopClient({ categories, products, initialCategory, initialQuery
       <aside aria-label="Filters" className="hidden h-fit rounded-xl border border-hairline bg-white p-6 shadow-soft lg:block">{filters}</aside>
 
       <div>
+        {/* Quick Cut / Category Chips */}
+        <div className="mb-5 flex flex-wrap items-center gap-2" aria-label="Quick cut filters" data-testid="shop-category-chips">
+          <button
+            type="button"
+            onClick={() => { setCategory(""); setQuery(""); }}
+            aria-pressed={!category && !query}
+            className={chip(!category && !query)}
+          >
+            All Cuts
+          </button>
+          {QUICK_CUT_CHIPS.map((c) => {
+            const active = query.trim().toLowerCase() === c.q.toLowerCase();
+            return (
+              <button
+                key={c.label}
+                type="button"
+                onClick={() => {
+                  setCategory("");
+                  setQuery(active ? "" : c.q);
+                }}
+                aria-pressed={active}
+                className={chip(active)}
+              >
+                {c.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-medium text-ink-soft" role="status" aria-live="polite">{shown.length} product{shown.length === 1 ? "" : "s"}{catId ? ` in ${categories.find((c) => c.id === catId)?.name}` : ""}</p>
           <div className="flex items-center gap-3">

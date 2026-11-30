@@ -26,6 +26,7 @@ export const DEFAULTS: ContentMap = {
     youtube: "",
     messengerPage: "https://www.facebook.com/meatbondfoods",
     showChatButton: true,
+    businessHours: "10:00–20:00 (Daily)",
     footerBlurb: "Premium meat, poultry and food shopping from MeatBond Foods, packed with care and delivered across Chattagram. Free delivery within 7 km.",
   },
   commerce: {

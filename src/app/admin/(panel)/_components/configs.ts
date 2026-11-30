@@ -96,6 +96,7 @@ export const CONFIG: Partial<Record<ContentKey, { title: string; intro: string; 
       { name: "address", label: "Address", type: "textarea" },
       { name: "messengerPage", label: "Messenger Page ID/URL", type: "text", hint: "Full https://www.facebook.com/meatbondfoods link or Page ID" },
       { name: "showChatButton", label: "Show floating chat button", type: "bool" },
+      { name: "businessHours", label: "Business hours", type: "text", hint: "e.g. 10:00–20:00 (Daily)" },
       { name: "facebook", label: "Facebook link", type: "text", hint: "Full https:// link" }, { name: "instagram", label: "Instagram link", type: "text" }, { name: "youtube", label: "YouTube link", type: "text" },
       { name: "footerBlurb", label: "Footer description", type: "textarea" },
     ],

@@ -47,6 +47,7 @@ export const siteSchema = z.object({
   facebook: optHttps, instagram: optHttps, youtube: optHttps,
   messengerPage: optMessenger.default("https://www.facebook.com/meatbondfoods"),
   showChatButton: z.boolean().default(true),
+  businessHours: z.string().trim().max(80).default("10:00–20:00 (Daily)"),
   footerBlurb: z.string().trim().max(240),
 });
 

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { BadgeCheck, Package, Route, Scale, ShieldCheck, Snowflake, Star } from "lucide-react";
 import { getStorefront, pageContent } from "@/lib/content/server";
 import { Hero } from "@/components/Hero";
@@ -158,9 +159,32 @@ export default async function Home() {
     newsletter: () => <Newsletter key="newsletter" />,
   };
 
+  const CUT_CHIPS = [
+    { label: "Whole Chicken", q: "Whole Chicken" },
+    { label: "Curry Cut", q: "Curry Cut" },
+    { label: "Roast Cut", q: "Roast" },
+    { label: "Drumsticks", q: "Drumstick" },
+    { label: "Sonali", q: "Sonali" },
+    { label: "Liver", q: "Liver" },
+  ];
+
   return (
     <>
       <Hero hero={hero} commerce={commerce} />
+      <section aria-label="Popular cuts" className="border-b border-hairline bg-white">
+        <div className="container-page flex flex-wrap items-center gap-2 py-4">
+          <span className="mr-2 text-xs font-bold uppercase tracking-wider text-ink-soft">Quick Cuts:</span>
+          {CUT_CHIPS.map((c) => (
+            <Link
+              key={c.label}
+              href={`/shop?q=${encodeURIComponent(c.q)}`}
+              className="rounded-full border border-hairline bg-canvas px-3.5 py-1.5 text-xs font-semibold text-deep transition-colors hover:border-brand hover:bg-mint-light"
+            >
+              {c.label}
+            </Link>
+          ))}
+        </div>
+      </section>
       {sections.items.filter((s) => s.visible).map((s) => render[s.id]?.(s.title))}
       {!sections.items.some((s) => s.id === "newsletter" && s.visible) && <div className="pb-8" />}
     </>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ExternalLink, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { pageContent } from "@/lib/content/server";
 import { getResolvedSiteSettings } from "@/lib/site-settings";
 import { buildFacebookPageUrl, buildMessengerUrl, buildWhatsAppUrl } from "@/lib/chat-assistant";
@@ -100,8 +100,12 @@ export default async function InfoPage({ params }: { params: Promise<{ page: str
                 <MapPin size={19} aria-hidden />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">Address</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">Address &amp; Hours</p>
                 <p className="mt-1 text-base font-semibold text-deep">{site.address}</p>
+                <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft" data-testid="contact-hours">
+                  <Clock size={14} className="text-brand" aria-hidden />
+                  <span>Hours: {site.businessHours || "10:00–20:00 (Daily)"}</span>
+                </p>
               </div>
             </div>
           )}

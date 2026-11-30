@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth/page";
 import { getRepositories } from "@/lib/repositories";
 import { taka } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
+import { ReorderButton } from "@/components/ReorderButton";
 
 export const metadata = { title: "Order history" };
 export const dynamic = "force-dynamic";
@@ -37,11 +38,8 @@ export default async function OrdersPage() {
       ) : (
         <ul className="mt-6 space-y-4">
           {orders.map((o) => (
-            <li key={o.id}>
-              <Link
-                href={`/account/orders/${o.reference}`}
-                className="card block p-5 transition-all hover:border-brand hover:shadow-lift"
-              >
+            <li key={o.id} className="card p-5 transition-all hover:border-brand hover:shadow-lift">
+              <Link href={`/account/orders/${o.reference}`} className="block">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -84,6 +82,12 @@ export default async function OrdersPage() {
                   </span>
                 </div>
               </Link>
+              <div className="mt-3 pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2">
+                <ReorderButton lines={o.input.lines} label="Reorder" />
+                <Link href={`/order/${encodeURIComponent(o.reference)}`} className="text-xs font-semibold text-brand hover:underline">
+                  Open live tracking map →
+                </Link>
+              </div>
             </li>
           ))}
         </ul>
