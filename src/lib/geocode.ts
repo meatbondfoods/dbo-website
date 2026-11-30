@@ -10,17 +10,17 @@ export interface GeocodeResult {
   isDeliverable?: boolean;
   deliveryMessage?: string;
   rawAddress?: string;
-  isOutsideChattagram?: boolean;
+  isOutsideChattogram?: boolean;
   postalCode?: string;
 }
 
 export const CHATTOGRAM_CENTER = { lat: 22.3811, lon: 91.8482 };
 export const MAX_CHATTOGRAM_DELIVERY_RADIUS_KM = 35;
 
-export function isChattagram(city?: string, distanceKm?: number): boolean {
+export function isChattogram(city?: string, distanceKm?: number): boolean {
   if (!city) return false;
   const c = city.trim().toLowerCase();
-  const isCtgCity = c === "chattagram" || c === "chittagong" || c.includes("chatt") || c.includes("chitt");
+  const isCtgCity = c === "chattogram" || c === "chittagong" || c.includes("chatt") || c.includes("chitt");
   if (!isCtgCity) return false;
   if (distanceKm !== undefined && distanceKm > MAX_CHATTOGRAM_DELIVERY_RADIUS_KM) return false;
   return true;
@@ -36,7 +36,7 @@ export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: numb
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-/** Canonical Chattagram / CTG areas (Office located at Chandgaon, Chattagram). */
+/** Canonical Chattogram / CTG areas (Office located at Chandgaon, Chattogram). */
 export const CANONICAL_CHATTOGRAM_AREAS: Array<{
   name: string;
   lat: number;
@@ -101,7 +101,7 @@ export function resolveArea(
 ): { area: string; city: string } {
   const lower = (addressText || "").toLowerCase();
 
-  // 1. Distance checks between Dhaka and Chattagram (Chandgaon office)
+  // 1. Distance checks between Dhaka and Chattogram (Chandgaon office)
   const distToDhaka = haversineKm(lat, lon, 23.7937, 90.404);
   const distToCtg = haversineKm(lat, lon, 22.3811, 91.8482);
 
@@ -125,10 +125,10 @@ export function resolveArea(
     return { area: closestDhaka.name, city: "Dhaka" };
   }
 
-  // 2. Default: Chattagram (Business office in Chandgaon)
+  // 2. Default: Chattogram (Business office in Chandgaon)
   for (const a of CANONICAL_CHATTOGRAM_AREAS) {
     if (a.keywords.some((k) => lower.includes(k))) {
-      return { area: a.name, city: "Chattagram" };
+      return { area: a.name, city: "Chattogram" };
     }
   }
   let closestCtg = CANONICAL_CHATTOGRAM_AREAS[0]; // Chandgaon
@@ -140,7 +140,7 @@ export function resolveArea(
       closestCtg = a;
     }
   }
-  return { area: closestCtg.name, city: "Chattagram" };
+  return { area: closestCtg.name, city: "Chattogram" };
 }
 
 // Backward-compatible alias
@@ -207,15 +207,15 @@ export async function reverseGeocode(lat: number, lon: number): Promise<GeocodeR
       let detectedCity = resolved.city;
       const rawCity = addr.city || addr.town || "";
       if (rawCity.toLowerCase().includes("chatt") || rawCity.toLowerCase().includes("chitt")) {
-        detectedCity = "Chattagram";
+        detectedCity = "Chattogram";
       } else if (rawCity.toLowerCase().includes("dhaka")) {
         detectedCity = "Dhaka";
       }
 
       const distToChandgaon = haversineKm(lat, lon, 22.3811, 91.8482);
       const distanceKm = Math.round(distToChandgaon * 10) / 10;
-      const isOutsideChattagram = distanceKm > MAX_CHATTOGRAM_DELIVERY_RADIUS_KM;
-      const isDeliverable = isChattagram(detectedCity, distanceKm);
+      const isOutsideChattogram = distanceKm > MAX_CHATTOGRAM_DELIVERY_RADIUS_KM;
+      const isDeliverable = isChattogram(detectedCity, distanceKm);
       const isFreeDelivery = isDeliverable && distanceKm <= 7;
       const deliveryMessage = isDeliverable
         ? (isFreeDelivery ? "Free delivery (within 7 km)" : "Delivery: ৳80")
@@ -233,7 +233,7 @@ export async function reverseGeocode(lat: number, lon: number): Promise<GeocodeR
         isDeliverable,
         deliveryMessage,
         rawAddress: data.display_name || undefined,
-        isOutsideChattagram,
+        isOutsideChattogram,
         postalCode: addr.postcode || undefined,
       };
     }
@@ -245,7 +245,7 @@ export async function reverseGeocode(lat: number, lon: number): Promise<GeocodeR
   const distToChandgaonFallback = haversineKm(lat, lon, 22.3811, 91.8482);
   const fallbackDistanceKm = Math.round(distToChandgaonFallback * 10) / 10;
   const isFallbackOutside = fallbackDistanceKm > MAX_CHATTOGRAM_DELIVERY_RADIUS_KM;
-  const isFallbackDeliverable = isChattagram(fallback.city, fallbackDistanceKm);
+  const isFallbackDeliverable = isChattogram(fallback.city, fallbackDistanceKm);
   const isFallbackFree = isFallbackDeliverable && fallbackDistanceKm <= 7;
   const fallbackDeliveryMessage = isFallbackDeliverable
     ? (isFallbackFree ? "Free delivery (within 7 km)" : "Delivery: ৳80")
@@ -261,6 +261,6 @@ export async function reverseGeocode(lat: number, lon: number): Promise<GeocodeR
     isFreeDelivery: isFallbackFree,
     isDeliverable: isFallbackDeliverable,
     deliveryMessage: fallbackDeliveryMessage,
-    isOutsideChattagram: isFallbackOutside,
+    isOutsideChattogram: isFallbackOutside,
   };
 }

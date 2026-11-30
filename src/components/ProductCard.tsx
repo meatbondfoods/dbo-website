@@ -39,6 +39,16 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     });
   };
 
+  const displayBadge =
+    product.badge === "N" || product.badge?.toLowerCase() === "new"
+      ? "New"
+      : product.badge;
+
+  const perKgPrice =
+    option.grams && option.grams > 0
+      ? Math.round(option.price / (option.grams / 1000))
+      : null;
+
   return (
     <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-hairline/90 bg-white shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-brand/35 hover:shadow-lift">
       <div>
@@ -60,9 +70,9 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           />
 
           {/* Promotional / Marketing Badge */}
-          {product.badge ? (
+          {displayBadge ? (
             <span className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-deep shadow-sm">
-              {product.badge}
+              {displayBadge}
             </span>
           ) : isBestSeller ? (
             <span className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-deep shadow-sm">
@@ -125,7 +135,14 @@ export function ProductCard({ product, priority = false }: { product: Product; p
 
           {/* Price & Quality Trust Tag */}
           <div className="mt-3 flex items-baseline justify-between gap-2">
-            <PriceDisplay amount={option.price} compareAt={option.compareAtPrice} size="lg" />
+            <div>
+              <PriceDisplay amount={option.price} compareAt={option.compareAtPrice} size="lg" />
+              {perKgPrice && (
+                <span className="block text-[11px] font-medium text-ink-soft">
+                  (৳{perKgPrice.toLocaleString("en-BD")}/kg)
+                </span>
+              )}
+            </div>
             {option.compareAtPrice && option.compareAtPrice > option.price ? (
               <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700">
                 Save ৳{(option.compareAtPrice - option.price).toLocaleString("en-BD")}

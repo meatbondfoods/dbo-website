@@ -5,7 +5,7 @@ export interface LatLng {
   lng: number;
 }
 
-/** MeatBond Foods processing facility in Chandgaon, Chattagram. */
+/** MeatBond Foods processing facility in Chandgaon, Chattogram. */
 export const FACILITY_COORDS: LatLng = { lat: 22.3698, lng: 91.8551 };
 
 const AREA_COORDS: Record<string, LatLng> = {

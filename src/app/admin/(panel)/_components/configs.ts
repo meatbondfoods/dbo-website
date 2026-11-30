@@ -67,7 +67,7 @@ export const CONFIG: Partial<Record<ContentKey, { title: string; intro: string; 
   },
   brand: {
     title: "Logo and brand",
-    intro: "Upload a logo to replace the built-in MeatBond Mart wordmark in the header and footer. Leave it empty to keep the wordmark.",
+    intro: "Upload a logo to replace the built-in MeatBond Foods wordmark in the header and footer. Leave it empty to keep the wordmark.",
     fields: [{ name: "logoPath", label: "Logo image", type: "image", hint: "A PNG or WebP with a transparent background works best" }, { name: "logoAlt", label: "Logo description (alt text)", type: "text" }],
   },
   theme: {

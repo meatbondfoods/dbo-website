@@ -30,7 +30,7 @@ export default function CheckoutPage() {
   const { products } = useCatalog();
   const commerce = useCommerce();
   const [area, setArea] = useState("");
-  const [city, setCity] = useState("Chattagram");
+  const [city, setCity] = useState("Chattogram");
   const [me, setMe] = useState<{ fullName: string; phone: string; email: string } | null>(null);
   const [saved, setSaved] = useState<{ id: string; fullName: string; phone: string; line1: string; area: string; city: string; instructions: string }[]>([]);
   const [pre, setPre] = useState<{ n: number; fullName?: string; phone?: string; line1?: string; city?: string; notes?: string }>({ n: 0 });
@@ -124,12 +124,12 @@ export default function CheckoutPage() {
         ? `${cleanNotes}\n📍 GPS Pin: ${data.mapsUrl}`
         : `📍 GPS Pin: ${data.mapsUrl}`;
 
-      const detectedCity = data.city || "Chattagram";
+      const detectedCity = data.city || "Chattogram";
       setCity(detectedCity);
 
       const isLocDeliverable =
         data.isDeliverable ??
-        ((detectedCity.toLowerCase() === "chattagram" ||
+        ((detectedCity.toLowerCase() === "chattogram" ||
           detectedCity.toLowerCase() === "chittagong" ||
           detectedCity.toLowerCase().includes("chatt")) &&
           (data.distanceKm ?? 0) <= 35);
@@ -192,7 +192,7 @@ export default function CheckoutPage() {
   let totals: { subtotal: number; deliveryCharge: number; total: number };
   const isCityCtg =
     !city ||
-    city.trim().toLowerCase() === "chattagram" ||
+    city.trim().toLowerCase() === "chattogram" ||
     city.trim().toLowerCase() === "chittagong" ||
     city.trim().toLowerCase().includes("chatt") ||
     city.trim().toLowerCase().includes("chitt");
@@ -214,7 +214,7 @@ export default function CheckoutPage() {
     const get = (k: string) => String(f.get(k) ?? "");
     if (!area) { setError("Please choose your delivery area."); return; }
     if (!isDeliverable) {
-      setError("Currently, delivery is not available for this location. We deliver exclusively within Chattagram.");
+      setError("Currently, delivery is not available for this location. We deliver exclusively within Chattogram.");
       return;
     }
     setBusy(true); setError(""); setFe({});
@@ -318,7 +318,7 @@ export default function CheckoutPage() {
             {locating && (
               <div className="flex items-center gap-2 rounded-lg border border-brand/20 bg-mint-light/40 p-3 text-xs text-brand animate-pulse">
                 <Loader2 className="h-4 w-4 animate-spin shrink-0" />
-                <span>Accessing GPS and finding nearest Chattagram street & area…</span>
+                <span>Accessing GPS and finding nearest Chattogram street & area…</span>
               </div>
             )}
 
@@ -378,9 +378,9 @@ export default function CheckoutPage() {
                       const s = saved.find((x) => x.id === e.target.value);
                       if (s) {
                         setArea(s.area);
-                        const sCity = s.city || "Chattagram";
+                        const sCity = s.city || "Chattogram";
                         setCity(sCity);
-                        const isCtg = sCity.toLowerCase() === "chattagram" || sCity.toLowerCase() === "chittagong" || sCity.toLowerCase().includes("chatt");
+                        const isCtg = sCity.toLowerCase() === "chattogram" || sCity.toLowerCase() === "chittagong" || sCity.toLowerCase().includes("chatt");
                         if (!isCtg) {
                           setLocationStatus({
                             type: "warning",
@@ -425,7 +425,7 @@ export default function CheckoutPage() {
                         const val = e.target.value;
                         setArea(val);
                         if (val && val !== "Other area") {
-                          setCity("Chattagram");
+                          setCity("Chattogram");
                           if (locationStatus?.isDeliverable === false) {
                             setLocationStatus(null);
                           }
@@ -461,13 +461,13 @@ export default function CheckoutPage() {
                   const val = e.target.value;
                   setCity(val);
                   const isCtg =
-                    val.trim().toLowerCase() === "chattagram" ||
+                    val.trim().toLowerCase() === "chattogram" ||
                     val.trim().toLowerCase() === "chittagong" ||
                     val.trim().toLowerCase().includes("chatt");
                   if (!isCtg) {
                     setLocationStatus({
                       type: "warning",
-                      message: `Currently, delivery is not available for ${val}. MeatBond Foods delivers exclusively within Chattagram.`,
+                      message: `Currently, delivery is not available for ${val}. MeatBond Foods delivers exclusively within Chattogram.`,
                       isDeliverable: false,
                     });
                   } else if (locationStatus?.isDeliverable === false) {
@@ -541,7 +541,7 @@ export default function CheckoutPage() {
           </Button>
           {!isDeliverable && (
             <p className="mt-2 text-center text-xs text-amber-700 font-medium">
-              Currently, delivery is not available in this area (available in Chattagram only).
+              Currently, delivery is not available in this area (available in Chattogram only).
             </p>
           )}
           <p className="mt-3 text-center text-xs text-ink-soft">Prices are re-checked by our server when you place the order.{!commerce.active && " Our team will confirm your delivery charge when confirming your order."}</p>

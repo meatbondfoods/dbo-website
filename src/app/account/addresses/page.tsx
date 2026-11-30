@@ -3,7 +3,7 @@ import { listAddresses } from "@/lib/auth/service";
 import { AddressManager } from "./AddressManager";
 import { Truck } from "lucide-react";
 
-export const metadata = { title: "Delivery Addresses — MeatBond Mart" };
+export const metadata = { title: "Delivery Addresses — MeatBond Foods" };
 export const dynamic = "force-dynamic";
 
 export default async function AddressesPage() {
@@ -19,7 +19,7 @@ export default async function AddressesPage() {
           Delivery addresses
         </h1>
         <p className="mt-1.5 text-sm text-ink-soft max-w-2xl leading-relaxed">
-          Manage your saved destinations with live GPS location pins for prompt, chilled delivery across Chattagram.
+          Manage your saved destinations with live GPS location pins for prompt, chilled delivery across Chattogram.
         </p>
 
         {/* Hub Delivery Promise Badge */}
@@ -27,7 +27,7 @@ export default async function AddressesPage() {
           <Truck size={14} className="text-leaf" />
           <span>Chandgaon Hub: Free chilled delivery within 7 km</span>
           <span className="text-ink-soft/40 hidden sm:inline">•</span>
-          <span>Chilled delivery exclusively across Chattagram</span>
+          <span>Chilled delivery exclusively across Chattogram</span>
         </div>
       </header>
 

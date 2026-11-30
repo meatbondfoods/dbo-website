@@ -1,33 +1,43 @@
 import type { ContentMap } from "./schema";
 
-// Used until an admin publishes something. SAMPLE / UNCONFIRMED values are noted inline.
+// Standard MeatBond Foods Storefront Configuration & Defaults
 export const DEFAULTS: ContentMap = {
   hero: {
     eyebrow: "MeatBond Foods",
-    headline: "Fresh poultry & quality meat, delivered with care.",
-    subheadline: "Premium chicken, processed products and everyday meat from MeatBond Foods, packed to order and delivered chilled across Chattagram.",
-    primaryLabel: "Shop now", primaryHref: "/shop",
-    secondaryLabel: "Explore products", secondaryHref: "/shop?category=chicken-cuts",
-    imagePath: "/products/hero.svg", imageAlt: "Placeholder for the hero photograph of fresh poultry",
-    trustItems: ["Chilled delivery", "Cash on delivery", "Live order tracking"],
+    headline: "Fresh poultry & quality cuts, delivered chilled.",
+    subheadline: "100% Hand-slaughtered Halal chicken from MeatBond Foods, vacuum-packed to order and delivered chilled across Chattogram.",
+    primaryLabel: "Shop now",
+    primaryHref: "/shop",
+    secondaryLabel: "Explore cuts",
+    secondaryHref: "/shop?category=chicken-cuts",
+    imagePath: "/products/hero.svg",
+    imageAlt: "MeatBond Foods premium chilled poultry cuts",
+    trustItems: ["Chilled cold-chain", "Cash on delivery", "Live order tracking"],
   },
   theme: {
-    brand: "#124C32", deep: "#0B3525", leaf: "#176B3A", mint: "#D9F3E5", gold: "#D6AD45", canvas: "#F7F9F6", ink: "#26352D",
-    buttonRadius: "lg", headingWeight: "700",
+    brand: "#124C32",
+    deep: "#0B3525",
+    leaf: "#176B3A",
+    mint: "#D9F3E5",
+    gold: "#D6AD45",
+    canvas: "#F7F9F6",
+    ink: "#26352D",
+    buttonRadius: "lg",
+    headingWeight: "700",
   },
   site: {
-    announcement: "Free delivery within 7 km in Chattagram · Cash on delivery available",
+    announcement: "Chilled delivery in Chattogram · 100% Halal hand-slaughtered poultry · Cash on delivery available",
     phone: "01585448992",
     whatsapp: "01585448992",
     email: "meatbondfoods@gmail.com",
-    address: "Chandgaon, Chattagram",
+    address: "Chandgaon, Chattogram",
     facebook: "https://www.facebook.com/meatbondfoods",
     instagram: "",
     youtube: "",
     messengerPage: "https://www.facebook.com/meatbondfoods",
     showChatButton: true,
     businessHours: "10:00–20:00 (Daily)",
-    footerBlurb: "Premium meat, poultry and food shopping from MeatBond Foods, packed with care and delivered across Chattagram. Free delivery within 7 km.",
+    footerBlurb: "Premium poultry and fresh food shopping from MeatBond Foods, packed fresh to order and delivered chilled across Chattogram.",
   },
   commerce: {
     active: true,
@@ -62,8 +72,8 @@ export const DEFAULTS: ContentMap = {
     items: [
       {
         id: "welcome",
-        title: "Order fresh poultry and meat online",
-        text: "Free chilled delivery within 7 km of Chandgaon, Chattagram. Cash on delivery available.",
+        title: "Order fresh poultry online in Chattogram",
+        text: "Cleaned, portioned, and dispatched chilled straight from our Chandgaon facility.",
         ctaLabel: "Start shopping",
         ctaHref: "/shop",
         imagePath: "",
@@ -73,15 +83,34 @@ export const DEFAULTS: ContentMap = {
   },
   navigation: {
     showCategories: true,
-    items: [{ label: "Home", href: "/" }, { label: "Shop", href: "/shop" }, { label: "About Us", href: "/about" }, { label: "Contact", href: "/contact" }],
+    items: [
+      { label: "Home", href: "/" },
+      { label: "Shop", href: "/shop" },
+      { label: "Delivery", href: "/delivery-information" },
+      { label: "Track Order", href: "/track" },
+      { label: "About Us", href: "/about" },
+      { label: "Contact", href: "/contact" },
+    ],
   },
   sections: {
     items: [
-      { id: "categories", visible: true, title: "" }, { id: "featured", visible: true, title: "" }, { id: "why", visible: true, title: "" },
-      { id: "quality", visible: true, title: "" }, { id: "best", visible: true, title: "" }, { id: "banner", visible: true, title: "" },
-      { id: "reviews", visible: true, title: "" }, { id: "newsletter", visible: true, title: "" },
+      { id: "categories", visible: true, title: "" },
+      { id: "featured", visible: true, title: "" },
+      { id: "why", visible: true, title: "" },
+      { id: "quality", visible: true, title: "" },
+      { id: "best", visible: true, title: "" },
+      { id: "banner", visible: true, title: "" },
+      { id: "reviews", visible: true, title: "" },
+      { id: "newsletter", visible: true, title: "" },
     ],
   },
-  seo: { siteTitle: "MeatBond MART | Quality That Builds Trust", description: "Fresh chicken, processed products and quality meat from MeatBond Foods.", ogImage: "/meatbond-mart-logo.png" },
-  brand: { logoPath: "/meatbond-mart-logo.png", logoAlt: "MeatBond MART" },
+  seo: {
+    siteTitle: "MeatBond Foods | Quality That Builds Trust",
+    description: "100% Halal hand-slaughtered fresh poultry & quality meat cuts delivered cold-chain across Chattogram from MeatBond Foods.",
+    ogImage: "/meatbond-mart-logo.png",
+  },
+  brand: {
+    logoPath: "/meatbond-mart-logo.png",
+    logoAlt: "MeatBond Foods",
+  },
 };

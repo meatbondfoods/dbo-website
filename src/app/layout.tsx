@@ -20,16 +20,16 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap
 // SEO comes from the PUBLISHED admin-managed settings (never a draft).
 export function generateMetadata(): Metadata {
   const seo = getContent("seo");
-  const siteTitle = seo.siteTitle || "MeatBond MART | Quality That Builds Trust";
+  const siteTitle = seo.siteTitle || "MeatBond Foods | Quality That Builds Trust";
   const ogImage = seo.ogImage || "/meatbond-mart-logo.png";
   return {
-    title: { default: siteTitle, template: "%s | MeatBond MART" },
+    title: { default: siteTitle, template: "%s | MeatBond Foods" },
     description: seo.description,
     openGraph: {
       title: siteTitle,
       description: seo.description,
-      siteName: "MeatBond MART",
-      images: [{ url: ogImage, width: 1024, height: 384, alt: "MeatBond MART" }],
+      siteName: "MeatBond Foods",
+      images: [{ url: ogImage, width: 1024, height: 384, alt: "MeatBond Foods" }],
     },
     icons: {
       icon: [

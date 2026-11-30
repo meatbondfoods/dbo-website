@@ -18,13 +18,13 @@ export async function POST(req: Request) {
   const orderCity = (parsed.data.address.city || "").trim().toLowerCase();
   const isCtg =
     !orderCity ||
-    orderCity === "chattagram" ||
+    orderCity === "chattogram" ||
     orderCity === "chittagong" ||
     orderCity.includes("chatt") ||
     orderCity.includes("chitt");
   if (!isCtg) {
     return apiError(
-      "Currently, delivery is not available for this location. MeatBond Foods operates exclusively within Chattagram.",
+      "Currently, delivery is not available for this location. MeatBond Foods operates exclusively within Chattogram.",
       422
     );
   }

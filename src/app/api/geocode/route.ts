@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   let latStr = url.searchParams.get("lat");
   let lonStr = url.searchParams.get("lon");
 
-  // If lat or lon is missing, fallback to Vercel IP location headers or Chattagram center
+  // If lat or lon is missing, fallback to Vercel IP location headers or Chattogram center
   if (!latStr || !lonStr) {
     const vLat = req.headers.get("x-vercel-ip-latitude");
     const vLon = req.headers.get("x-vercel-ip-longitude");

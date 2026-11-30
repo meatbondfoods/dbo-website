@@ -86,7 +86,7 @@ test("SupabaseOrderRepository checkout persistence and idempotency", async (t) =
     address: {
       line1: "Road 3, Chandgaon R/A",
       area: "Chandgaon",
-      city: "Chattagram",
+      city: "Chattogram",
       notes: "Ring the bell",
     },
     paymentMethod: "cod",

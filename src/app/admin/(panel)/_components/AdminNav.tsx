@@ -47,11 +47,11 @@ export function AdminNav({ email, role }: { email: string; role: string }) {
   return (
     <>
       <div className="flex items-center justify-between border-b border-hairline bg-white px-4 py-3 lg:hidden">
-        <span className="font-bold text-deep">MeatBond Mart admin</span>
+        <span className="font-bold text-deep">MeatBond Foods admin</span>
         <button aria-label={open ? "Close admin menu" : "Open admin menu"} aria-expanded={open} onClick={() => setOpen(!open)} className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-mint-light">{open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}</button>
       </div>
       {open && <div className="border-b border-hairline bg-white p-4 lg:hidden">{list}</div>}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-hairline bg-white p-4 lg:block"><p className="px-3 pb-5 pt-2 text-lg font-extrabold text-deep">MeatBond Mart <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-leaf">Admin</span></p>{list}</aside>
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-hairline bg-white p-4 lg:block"><p className="px-3 pb-5 pt-2 text-lg font-extrabold text-deep">MeatBond Foods <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-leaf">Admin</span></p>{list}</aside>
     </>
   );
 }

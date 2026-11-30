@@ -3,6 +3,7 @@ import { Clock, Facebook, Instagram, Mail, MapPin, MessageCircle, Phone, Youtube
 import type { Category } from "@/lib/domain/types";
 import type { ContentMap } from "@/lib/content/schema";
 import { buildMessengerUrl, buildWhatsAppUrl } from "@/lib/chat-assistant";
+import { formatCategoryName } from "@/lib/format";
 import { ChatTriggerButton } from "./ChatTriggerButton";
 import { Wordmark } from "./Wordmark";
 
@@ -32,7 +33,7 @@ export function Footer({ categories, site, logo }: { categories: Category[]; sit
         </div>
         <nav aria-label="Shop"><h2 className={col}>Shop</h2>
           <ul className="mt-4 space-y-2.5"><li><Link href="/shop" className={a}>All products</Link></li>
-            {categories.map((c) => <li key={c.id}><Link href={`/shop?category=${c.slug}`} className={a}>{c.name}</Link></li>)}</ul></nav>
+            {categories.map((c) => <li key={c.id}><Link href={`/shop?category=${c.slug}`} className={a}>{formatCategoryName(c.name)}</Link></li>)}</ul></nav>
         <nav aria-label="Customer support"><h2 className={col}>Support</h2>
           <ul className="mt-4 space-y-2.5">{[["Track an order", "/track"], ["My account", "/account"], ["Delivery information", "/delivery-information"], ["FAQs", "/faqs"], ["Contact us", "/contact"], ["About Us", "/about"]].map(([l, h]) => <li key={h}><Link href={h} className={a}>{l}</Link></li>)}</ul></nav>
         <div><h2 className={col}>Contact</h2>
@@ -72,7 +73,7 @@ export function Footer({ categories, site, logo }: { categories: Category[]; sit
       </div>
       <div className="border-t border-white/15">
         <div className="container-page flex flex-col items-center justify-between gap-3 py-5 text-xs text-white/75 sm:flex-row">
-          <p>© {new Date().getFullYear()} MeatBond MART. A MeatBond Foods brand. 100% Halal &amp; Cold-Chain Certified.</p>
+          <p>© {new Date().getFullYear()} MeatBond Foods. All rights reserved. 100% Hand-Slaughtered Halal &amp; Cold-Chain Chilled Delivery.</p>
           <ul className="flex gap-5"><li><Link href="/privacy-policy" className="hover:text-white hover:underline">Privacy policy</Link></li><li><Link href="/terms" className="hover:text-white hover:underline">Terms &amp; conditions</Link></li></ul>
         </div>
       </div>

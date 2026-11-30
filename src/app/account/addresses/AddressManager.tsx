@@ -96,10 +96,10 @@ const POPULAR_AREAS = [
   "Banasree",
 ];
 
-function isCityChattagram(city?: string | null): boolean {
+function isCityChattogram(city?: string | null): boolean {
   if (!city) return true;
   const c = city.trim().toLowerCase();
-  return c === "chattagram" || c === "chittagong" || c.includes("chatt") || c.includes("chitt");
+  return c === "chattogram" || c === "chittagong" || c.includes("chatt") || c.includes("chitt");
 }
 
 function parseGpsFromInstructions(instructions?: string | null): {
@@ -163,7 +163,7 @@ export function AddressManager({
     phone: defaultPhone || "",
     line1: "",
     area: "",
-    city: "Chattagram",
+    city: "Chattogram",
     postalCode: "",
     instructions: "",
     isDefault: false,
@@ -199,7 +199,7 @@ export function AddressManager({
       phone: defaultPhone || "",
       line1: "",
       area: "",
-      city: "Chattagram",
+      city: "Chattogram",
       postalCode: "",
       instructions: "",
       isDefault: initial.length === 0,
@@ -220,14 +220,14 @@ export function AddressManager({
       phone: x.phone,
       line1: x.line1,
       area: x.area,
-      city: x.city || "Chattagram",
+      city: x.city || "Chattogram",
       postalCode: x.postalCode || "",
       instructions: cleanInstructions,
       isDefault: x.isDefault,
     });
 
     if (gpsUrl) {
-      const isDeliverable = isCityChattagram(x.city);
+      const isDeliverable = isCityChattogram(x.city);
       setGpsData({
         lat: coords?.lat ?? 0,
         lon: coords?.lon ?? 0,
@@ -280,7 +280,7 @@ export function AddressManager({
         lon,
         mapsUrl: `https://www.google.com/maps?q=${lat},${lon}`,
         area: ctg.name,
-        city: "Chattagram",
+        city: "Chattogram",
         distanceKm: distToHub,
         isDeliverable: true,
         isFreeDelivery: isFree,
@@ -293,7 +293,7 @@ export function AddressManager({
         phone: currentPhone,
         line1: /shakhari|old dhaka/i.test(currentLine1) ? "" : currentLine1,
         area: ctg.name,
-        city: "Chattagram",
+        city: "Chattogram",
         instructions: currentInstructions,
       }));
 
@@ -301,7 +301,7 @@ export function AddressManager({
 
       setLocationStatus({
         type: "success",
-        message: `📍 ${ctg.name}, Chattagram — ${isFree ? "Free delivery (within 7 km)" : "Delivery: ৳80"}`,
+        message: `📍 ${ctg.name}, Chattogram — ${isFree ? "Free delivery (within 7 km)" : "Delivery: ৳80"}`,
         mapsUrl: `https://www.google.com/maps?q=${lat},${lon}`,
         isDeliverable: true,
       });
@@ -440,7 +440,7 @@ export function AddressManager({
 
       const isDeliverable =
         data.isDeliverable ??
-        (isCityChattagram(data.city) && (data.distanceKm ?? 0) <= 35);
+        (isCityChattogram(data.city) && (data.distanceKm ?? 0) <= 35);
 
       const feeNote = data.isFreeDelivery
         ? "Free delivery (within 7 km)"
@@ -451,7 +451,7 @@ export function AddressManager({
         lon: coords.lon,
         mapsUrl: data.mapsUrl || `https://www.google.com/maps?q=${coords.lat},${coords.lon}`,
         area: finalArea || data.area,
-        city: data.city || "Chattagram",
+        city: data.city || "Chattogram",
         distanceKm: data.distanceKm,
         isDeliverable,
         isFreeDelivery: data.isFreeDelivery,
@@ -465,7 +465,7 @@ export function AddressManager({
         phone: existingPhone,
         line1: finalLine1,
         area: finalArea,
-        city: data.city || "Chattagram",
+        city: data.city || "Chattogram",
         postalCode: data.postalCode || formDraft.postalCode || "",
         instructions: existingNotes,
         isDefault: editing === "new" ? initial.length === 0 : formDraft.isDefault,
@@ -656,7 +656,7 @@ export function AddressManager({
       {locating && (
         <div className="flex items-center gap-3 rounded-2xl border border-brand/20 bg-mint-light/50 p-4 text-xs font-semibold text-brand animate-pulse">
           <Loader2 className="h-4 w-4 animate-spin shrink-0 text-[#0B3B17]" />
-          <span>Accessing device GPS & network location for nearest Chattagram address…</span>
+          <span>Accessing device GPS & network location for nearest Chattogram address…</span>
         </div>
       )}
 
@@ -818,7 +818,7 @@ export function AddressManager({
                 label="City"
                 name="city"
                 required
-                defaultValue={formDraft.city || "Chattagram"}
+                defaultValue={formDraft.city || "Chattogram"}
                 error={fe.city?.[0]}
               />
               <TextInput
@@ -1001,8 +1001,8 @@ export function AddressManager({
             </span>
           </label>
 
-          {/* Availability warning for non-Chattagram address */}
-          {formDraft.city && !isCityChattagram(formDraft.city) && (
+          {/* Availability warning for non-Chattogram address */}
+          {formDraft.city && !isCityChattogram(formDraft.city) && (
             <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900 flex items-center gap-2.5">
               <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
               <span className="font-medium">
@@ -1068,7 +1068,7 @@ export function AddressManager({
         <ul className="grid gap-5 md:grid-cols-2">
           {initial.map((x) => {
             const { cleanInstructions, gpsUrl, coords } = parseGpsFromInstructions(x.instructions);
-            const isOutside = !isCityChattagram(x.city);
+            const isOutside = !isCityChattogram(x.city);
 
             return (
               <li

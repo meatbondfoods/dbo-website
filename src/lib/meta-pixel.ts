@@ -1,5 +1,5 @@
 /**
- * Meta Pixel browser-side tracking utility for MeatBond Mart.
+ * Meta Pixel browser-side tracking utility for MeatBond Foods.
  *
  * Privacy & Security:
  * - NO customer PII (names, emails, phone numbers, addresses, passwords) is ever sent.

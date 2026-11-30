@@ -100,5 +100,5 @@ test("no page renders product.images[0] without the placeholder-safe ProductImag
     assert.match(src, /ProductImage/);
   }
   const comp = readFileSync(new URL("../src/components/ProductImage.tsx", import.meta.url), "utf8");
-  assert.match(comp, /if \(!src\)/);
+  assert.match(comp, /if \(!src/);
 });

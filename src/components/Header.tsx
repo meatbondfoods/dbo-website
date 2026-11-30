@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import type { Category } from "@/lib/domain/types";
 import type { ContentMap } from "@/lib/content/schema";
+import { formatCategoryName } from "@/lib/format";
 import { Wordmark } from "./Wordmark";
 import { SearchBar } from "./SearchBar";
 import { useCart, useHydrated } from "@/store/cart";
@@ -55,17 +56,39 @@ export function Header({ categories, announcement, nav, logo }: { categories: Ca
             {cats && (
               <ul className="absolute left-0 top-full z-50 mt-2 w-64 animate-fade-in rounded-xl border border-hairline bg-white p-2 shadow-lift">
                 {categories.map((c) => (
-                  <li key={c.id}><Link href={`/shop?category=${c.slug}`} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-mint-light"><span className="font-semibold text-deep">{c.name}</span><span className="block text-xs text-ink-soft">{c.description}</span></Link></li>
+                  <li key={c.id}>
+                    <Link
+                      href={`/shop?category=${c.slug}`}
+                      className="block rounded-lg px-3 py-2.5 text-sm hover:bg-mint-light"
+                    >
+                      <span className="font-semibold text-deep">{formatCategoryName(c.name)}</span>
+                      <span className="block text-xs text-ink-soft">{c.description}</span>
+                    </Link>
+                  </li>
                 ))}
               </ul>
             )}
           </div>}
           {nav.items.slice(2).map((i) => <span key={i.href + i.label} className="contents">{link(i.href, i.label)}</span>)}
         </nav>
-        <div className="ml-auto hidden w-72 xl:block"><SearchBar /></div>
-        <div className="ml-auto flex items-center gap-1 xl:ml-0">
-          <button className="flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-mint-light xl:hidden" aria-label="Search products" aria-expanded={search} onClick={() => { setSearch(!search); setMenu(false); }}><Search size={21} aria-hidden /></button>
-          <Link href="/account" aria-label="My account" className="flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-mint-light"><User size={21} aria-hidden /></Link>
+        <div className="ml-auto hidden w-52 md:block lg:w-64 xl:w-72"><SearchBar /></div>
+        <div className="ml-auto flex items-center gap-1.5 md:ml-0">
+          <button
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-mint-light md:hidden"
+            aria-label="Search products"
+            aria-expanded={search}
+            onClick={() => { setSearch(!search); setMenu(false); }}
+          >
+            <Search size={21} aria-hidden />
+          </button>
+          <Link
+            href="/account"
+            aria-label="Login or Account"
+            className="flex h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-ink hover:bg-mint-light hover:text-brand"
+          >
+            <User size={19} aria-hidden />
+            <span className="hidden sm:inline">Login</span>
+          </Link>
           <button onClick={openDrawer} aria-label={cartLabel} className="relative flex h-11 items-center gap-2 rounded-lg bg-brand px-3.5 text-white shadow-soft hover:bg-deep">
             <ShoppingBag size={19} aria-hidden /><span className="hidden text-sm font-semibold sm:inline">Cart</span>
             {hydrated && count > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1.5 text-[11px] font-bold text-deep">{count}</span>}
@@ -75,13 +98,17 @@ export function Header({ categories, announcement, nav, logo }: { categories: Ca
           </button>
         </div>
       </div>
-      {search && <div className="border-t border-hairline bg-white py-3 xl:hidden"><div className="container-page"><SearchBar autoFocus onDone={() => setSearch(false)} /></div></div>}
+      {search && <div className="border-t border-hairline bg-white py-3 md:hidden"><div className="container-page"><SearchBar autoFocus onDone={() => setSearch(false)} /></div></div>}
       {menu && (
         <nav aria-label="Mobile" className="max-h-[calc(100vh-110px)] overflow-y-auto border-t border-hairline bg-white lg:hidden">
           <div className="container-page flex flex-col py-3">
             {nav.items.map((i) => <Link key={i.href + i.label} href={i.href} className="rounded-lg px-2 py-3 text-base font-semibold hover:bg-mint-light">{i.label}</Link>)}
             {nav.showCategories && <><p className="px-2 pb-1 pt-3 text-xs font-bold uppercase tracking-[0.14em] text-ink-soft">Categories</p>
-            {categories.map((c) => <Link key={c.id} href={`/shop?category=${c.slug}`} className="rounded-lg px-4 py-2.5 text-base hover:bg-mint-light">{c.name}</Link>)}</>}
+            {categories.map((c) => (
+              <Link key={c.id} href={`/shop?category=${c.slug}`} className="rounded-lg px-4 py-2.5 text-base hover:bg-mint-light">
+                {formatCategoryName(c.name)}
+              </Link>
+            ))}</>}
             <div className="mt-2 border-t border-hairline pt-2">
               <Link href="/track" className="block rounded-lg px-2 py-3 text-base font-semibold hover:bg-mint-light">Track an order</Link>
             </div>

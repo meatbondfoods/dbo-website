@@ -2,11 +2,11 @@
 import { useMemo, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { Category, Product } from "@/lib/domain/types";
-import { lowestPrice, taka } from "@/lib/format";
+import { formatCategoryName, lowestPrice, taka } from "@/lib/format";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Button } from "@/components/ui/Button";
 
-type Sort = "featured" | "offers" | "price-asc" | "price-desc" | "rating";
+type Sort = "featured" | "offers" | "price-asc" | "price-desc";
 
 const QUICK_CUT_CHIPS = [
   { label: "Whole Chicken", q: "Whole Chicken" },
@@ -20,7 +20,8 @@ const QUICK_CUT_CHIPS = [
 export function ShopClient({ categories, products, initialCategory, initialQuery, initialOffers = false }: {
   categories: Category[]; products: Product[]; initialCategory: string; initialQuery: string; initialOffers?: boolean;
 }) {
-  const maxPrice = Math.max(0, ...products.map((p) => lowestPrice(p.options)));
+  const rawMax = Math.max(0, ...products.flatMap((p) => p.options.map((o) => o.price)));
+  const maxPrice = Math.max(100, Math.ceil(rawMax / 10) * 10);
   const [category, setCategory] = useState(initialCategory);
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<Sort>(initialOffers ? "offers" : "featured");
@@ -45,7 +46,6 @@ export function ShopClient({ categories, products, initialCategory, initialQuery
       offers: (a, b) => maxDiscount(b) - maxDiscount(a),
       "price-asc": (a, b) => lowestPrice(a.options) - lowestPrice(b.options),
       "price-desc": (a, b) => lowestPrice(b.options) - lowestPrice(a.options),
-      rating: (a, b) => b.rating - a.rating,
     };
     return [...list].sort(by[sort]);
   }, [products, catId, price, inStockOnly, offersOnly, query, sort]);
@@ -63,7 +63,16 @@ export function ShopClient({ categories, products, initialCategory, initialQuery
       <fieldset>
         <legend className="label">Category</legend>
         <div className="flex flex-wrap gap-2">
-          {[{ slug: "", name: "All" }, ...categories].map((c) => <button key={c.slug} onClick={() => setCategory(c.slug)} aria-pressed={category === c.slug} className={chip(category === c.slug)}>{c.name}</button>)}
+          {[{ slug: "", name: "All" }, ...categories].map((c) => (
+            <button
+              key={c.slug}
+              onClick={() => setCategory(c.slug)}
+              aria-pressed={category === c.slug}
+              className={chip(category === c.slug)}
+            >
+              {formatCategoryName(c.name)}
+            </button>
+          ))}
         </div>
       </fieldset>
       <div>
@@ -113,7 +122,10 @@ export function ShopClient({ categories, products, initialCategory, initialQuery
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-medium text-ink-soft" role="status" aria-live="polite">{shown.length} product{shown.length === 1 ? "" : "s"}{catId ? ` in ${categories.find((c) => c.id === catId)?.name}` : ""}</p>
+          <p className="text-sm font-medium text-ink-soft" role="status" aria-live="polite">
+            {shown.length} product{shown.length === 1 ? "" : "s"}
+            {catId ? ` in ${formatCategoryName(categories.find((c) => c.id === catId)?.name)}` : ""}
+          </p>
           <div className="flex items-center gap-3">
             <Button variant="outline" className="lg:hidden" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>{filtersOpen ? <X size={16} aria-hidden /> : <SlidersHorizontal size={16} aria-hidden />} Filters</Button>
             <label htmlFor="sort" className="sr-only">Sort products</label>
@@ -122,7 +134,6 @@ export function ShopClient({ categories, products, initialCategory, initialQuery
               <option value="offers">Best offers first</option>
               <option value="price-asc">Price: low to high</option>
               <option value="price-desc">Price: high to low</option>
-              <option value="rating">Top rated</option>
             </select>
           </div>
         </div>

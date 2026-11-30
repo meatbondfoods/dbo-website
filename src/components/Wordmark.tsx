@@ -5,15 +5,15 @@ interface WordmarkProps {
   logo?: { path?: string; alt?: string };
 }
 
-/** Official MeatBond MART brand logo */
+/** Official MeatBond Foods brand logo */
 export function Wordmark({ light = false, logo }: WordmarkProps) {
   const logoPath = logo?.path || "/meatbond-mart-logo.png";
-  const logoAlt = logo?.alt || "MeatBond MART";
+  const logoAlt = logo?.alt || "MeatBond Foods";
 
   if (light) {
     // Footer presentation: crisp white rounded card/badge ensuring high visibility against the dark forest-green footer
     return (
-      <Link href="/" aria-label="MeatBond MART, home" className="inline-flex items-center">
+      <Link href="/" aria-label="MeatBond Foods, home" className="inline-flex items-center">
         <div className="inline-flex items-center justify-center rounded-xl bg-white px-3.5 py-2 shadow-soft transition-transform hover:scale-[1.02]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -28,7 +28,7 @@ export function Wordmark({ light = false, logo }: WordmarkProps) {
 
   // Header presentation: desktop ~48-54px, mobile ~38-44px, crisp alignment on white header
   return (
-    <Link href="/" aria-label="MeatBond MART, home" className="inline-flex items-center py-1">
+    <Link href="/" aria-label="MeatBond Foods, home" className="inline-flex items-center py-1">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={logoPath}

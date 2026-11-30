@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage() {
   if (await currentCustomer()) redirect("/account");
   return (
-    <AuthShell title="Sign in" intro="Welcome back. Sign in to see your orders and saved addresses." footer={<>New to MeatBond Mart? <Link href="/register" className="font-semibold text-brand underline">Create an account</Link></>}>
+    <AuthShell title="Sign in" intro="Welcome back. Sign in to see your orders and saved addresses." footer={<>New to MeatBond Foods? <Link href="/register" className="font-semibold text-brand underline">Create an account</Link></>}>
       <Suspense><LoginForm /></Suspense>
     </AuthShell>
   );

@@ -9,6 +9,7 @@ import { Newsletter } from "@/components/Newsletter";
 import { QualityVideoPlayer } from "@/components/QualityVideoPlayer";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { formatCategoryName } from "@/lib/format";
 import type { Category } from "@/lib/domain/types";
 
 const WHY = [
@@ -42,12 +43,14 @@ export default async function Home() {
   // Each section is rendered from the admin-managed order and visibility; `t` is the optional heading override.
   const render: Record<string, (t: string) => React.ReactNode> = {
     categories: (t) => {
-      const departmentList = categories.length >= 5
-        ? categories
-        : ALL_DEPARTMENTS.map((dept) => {
-            const match = categories.find((c) => c.slug === dept.slug || c.id === dept.id);
-            return match ? { ...dept, name: match.name || dept.name } : dept;
-          });
+      // Show only live categories that have active products in catalog
+      const activeList = categories
+        .filter((c) => products.some((p) => p.categoryId === c.id || p.categoryId === c.slug))
+        .map((c) => ({ ...c, name: formatCategoryName(c.name) }));
+
+      const displayList = activeList.length > 0
+        ? activeList
+        : categories.map((c) => ({ ...c, name: formatCategoryName(c.name) }));
 
       return (
         <section key="categories" className="container-page pt-20" aria-labelledby="cats">
@@ -55,11 +58,11 @@ export default async function Home() {
             id="cats"
             eyebrow="Marketplace Departments"
             title={t || "Shop by category"}
-            description="Explore our range of farm-fresh poultry, premium beef cuts, tender mutton, and ready-to-cook specialties."
+            description="Explore our range of farm-fresh poultry, dressed cuts, and tender chicken specialties."
             action={{ href: "/shop", label: "All products" }}
           />
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {departmentList.map((c) => (
+            {displayList.map((c) => (
               <CategoryCard
                 key={c.id + c.slug}
                 category={c}
@@ -79,7 +82,7 @@ export default async function Home() {
     why: (t) => (
       <section key="why" className="mt-20 bg-mint-light/60 py-20 border-y border-hairline/60" aria-labelledby="why">
         <div className="container-page">
-          <SectionHeading id="why" eyebrow="The MeatBond Standard" title={t || "Why choose MeatBond Mart"} description="Quality, food safety, and cold-chain precision in every single order." />
+          <SectionHeading id="why" eyebrow="The MeatBond Standard" title={t || "Why choose MeatBond Foods"} description="Quality, food safety, and cold-chain precision in every single order." />
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {WHY.map(({ Icon, title, body }) => (
               <div key={title} className="card p-6 sm:p-7 bg-white rounded-2xl shadow-soft hover:-translate-y-1 hover:shadow-lift transition-all duration-300 border border-hairline/80">
@@ -113,12 +116,18 @@ export default async function Home() {
         </div>
       </section>
     ),
-    best: (t) => best.length === 0 ? null : (
-      <section key="best" className="container-page pt-20" aria-labelledby="best">
-        <SectionHeading id="best" eyebrow="Customer favourites" title={t || "Best sellers"} action={{ href: "/shop", label: "Shop all" }} />
-        <div className="mt-8"><ProductGrid products={best} /></div>
-      </section>
-    ),
+    best: (t) => {
+      const featIds = new Set(featured.map((p) => p.id));
+      const distinct = best.filter((p) => !featIds.has(p.id));
+      const items = distinct.length > 0 ? distinct : best;
+      if (items.length === 0) return null;
+      return (
+        <section key="best" className="container-page pt-20" aria-labelledby="best">
+          <SectionHeading id="best" eyebrow="Customer favourites" title={t || "Best sellers"} action={{ href: "/shop", label: "Shop all" }} />
+          <div className="mt-8"><ProductGrid products={items} /></div>
+        </section>
+      );
+    },
     banner: () => activeBanners.length === 0 ? null : (
       <section key="banner" className="container-page space-y-5 pt-20" aria-label="Promotions">
         {activeBanners.map((b) => (
@@ -136,7 +145,7 @@ export default async function Home() {
     ),
     reviews: (t) => (
       <section key="reviews" className="container-page pt-20" aria-labelledby="reviews">
-        <SectionHeading id="reviews" eyebrow="Verified Feedback" title={t || "What customers say"} description="Real feedback from families and kitchens enjoying MeatBond Mart." />
+        <SectionHeading id="reviews" eyebrow="Verified Feedback" title={t || "What customers say"} description="Real feedback from families and kitchens enjoying MeatBond Foods." />
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {TESTIMONIALS.map((x) => (
             <figure key={x.name} className="card flex flex-col p-6 sm:p-7 rounded-2xl border border-hairline bg-white shadow-soft hover:-translate-y-0.5 hover:shadow-lift transition-all">
