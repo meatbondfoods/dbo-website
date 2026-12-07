@@ -64,6 +64,17 @@ async function recordNotificationLog(
   }
 }
 
+function createTimeoutSignal(ms: number): AbortSignal | undefined {
+  try {
+    if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+      return AbortSignal.timeout(ms);
+    }
+  } catch {
+    // Runtime without AbortSignal.timeout
+  }
+  return undefined;
+}
+
 export async function dispatchCustomerOrderNotification(params: {
   db: SupabaseClient;
   orderRef: string;
@@ -75,120 +86,124 @@ export async function dispatchCustomerOrderNotification(params: {
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
 }): Promise<void> {
-  if (!isNotifiableStatus(params.status)) return;
-  const env = params.env ?? process.env;
-  const doFetch = params.fetchImpl ?? fetch;
-  const trackingUrl = buildCustomerTrackingUrl(params.orderRef, env.NEXT_PUBLIC_SITE_URL);
-  const copy = buildCustomerNotificationMessage({
-    orderRef: params.orderRef,
-    status: params.status,
-    trackingUrl,
-    riderName: params.riderName,
-    riderPhone: params.riderPhone,
-  });
+  try {
+    if (!isNotifiableStatus(params.status)) return;
+    const env = params.env ?? process.env;
+    const doFetch = params.fetchImpl ?? fetch;
+    const trackingUrl = buildCustomerTrackingUrl(params.orderRef, env.NEXT_PUBLIC_SITE_URL);
+    const copy = buildCustomerNotificationMessage({
+      orderRef: params.orderRef,
+      status: params.status,
+      trackingUrl,
+      riderName: params.riderName,
+      riderPhone: params.riderPhone,
+    });
 
-  // 1. Email notification (Resend API when configured)
-  const resendKey = env.RESEND_API_KEY?.trim();
-  const emailFrom = env.EMAIL_FROM?.trim() || "MeatBond Foods <orders@meatbondfoods.com>";
-  if (params.customerEmail) {
-    if (resendKey) {
-      try {
-        const res = await doFetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${resendKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            from: emailFrom,
-            to: [params.customerEmail],
-            subject: copy.subject,
-            text: copy.text,
-          }),
-          signal: AbortSignal.timeout(5000),
-        });
-        await recordNotificationLog(params.db, {
-          order_ref: params.orderRef,
-          status: params.status,
-          channel: "email",
-          recipient: params.customerEmail,
-          message: copy.text,
-          delivery_state: res.ok ? "sent" : "failed",
-          error_message: res.ok ? null : `HTTP ${res.status}`,
-        });
-      } catch (err) {
-        await recordNotificationLog(params.db, {
-          order_ref: params.orderRef,
-          status: params.status,
-          channel: "email",
-          recipient: params.customerEmail,
-          message: copy.text,
-          delivery_state: "failed",
-          error_message: err instanceof Error ? err.message : String(err),
-        });
-      }
-    } else {
-      await recordNotificationLog(params.db, {
-        order_ref: params.orderRef,
-        status: params.status,
-        channel: "email",
-        recipient: params.customerEmail,
-        message: copy.text,
-        delivery_state: "skipped",
-        error_message: "RESEND_API_KEY not configured",
-      });
-    }
-  }
-
-  // 2. SMS notification (webhook provider when configured)
-  const smsWebhook = env.SMS_WEBHOOK_URL?.trim();
-  if (params.customerPhone) {
-    if (smsWebhook) {
-      try {
-        const res = await doFetch(smsWebhook, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(env.SMS_WEBHOOK_SECRET ? { Authorization: `Bearer ${env.SMS_WEBHOOK_SECRET}` } : {}),
-          },
-          body: JSON.stringify({
-            to: params.customerPhone,
-            message: copy.smsText,
-            orderRef: params.orderRef,
+    // 1. Email notification (Resend API when configured)
+    const resendKey = env.RESEND_API_KEY?.trim();
+    const emailFrom = env.EMAIL_FROM?.trim() || "MeatBond Foods <orders@meatbondfoods.com>";
+    if (params.customerEmail) {
+      if (resendKey) {
+        try {
+          const res = await doFetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${resendKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              from: emailFrom,
+              to: [params.customerEmail],
+              subject: copy.subject,
+              text: copy.text,
+            }),
+            signal: createTimeoutSignal(5000),
+          });
+          await recordNotificationLog(params.db, {
+            order_ref: params.orderRef,
             status: params.status,
-          }),
-          signal: AbortSignal.timeout(5000),
-        });
+            channel: "email",
+            recipient: params.customerEmail,
+            message: copy.text,
+            delivery_state: res.ok ? "sent" : "failed",
+            error_message: res.ok ? null : `HTTP ${res.status}`,
+          });
+        } catch (err) {
+          await recordNotificationLog(params.db, {
+            order_ref: params.orderRef,
+            status: params.status,
+            channel: "email",
+            recipient: params.customerEmail,
+            message: copy.text,
+            delivery_state: "failed",
+            error_message: err instanceof Error ? err.message : String(err),
+          });
+        }
+      } else {
         await recordNotificationLog(params.db, {
           order_ref: params.orderRef,
           status: params.status,
-          channel: "sms",
-          recipient: params.customerPhone,
-          message: copy.smsText,
-          delivery_state: res.ok ? "sent" : "failed",
-          error_message: res.ok ? null : `HTTP ${res.status}`,
-        });
-      } catch (err) {
-        await recordNotificationLog(params.db, {
-          order_ref: params.orderRef,
-          status: params.status,
-          channel: "sms",
-          recipient: params.customerPhone,
-          message: copy.smsText,
-          delivery_state: "failed",
-          error_message: err instanceof Error ? err.message : String(err),
+          channel: "email",
+          recipient: params.customerEmail,
+          message: copy.text,
+          delivery_state: "skipped",
+          error_message: "RESEND_API_KEY not configured",
         });
       }
-    } else {
-      await recordNotificationLog(params.db, {
-        order_ref: params.orderRef,
-        status: params.status,
-        channel: "sms",
-        recipient: params.customerPhone,
-        message: copy.smsText,
-        delivery_state: "skipped",
-        error_message: "SMS_WEBHOOK_URL not configured",
-      });
     }
+
+    // 2. SMS notification (webhook provider when configured)
+    const smsWebhook = env.SMS_WEBHOOK_URL?.trim();
+    if (params.customerPhone) {
+      if (smsWebhook) {
+        try {
+          const res = await doFetch(smsWebhook, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(env.SMS_WEBHOOK_SECRET ? { Authorization: `Bearer ${env.SMS_WEBHOOK_SECRET}` } : {}),
+            },
+            body: JSON.stringify({
+              to: params.customerPhone,
+              message: copy.smsText,
+              orderRef: params.orderRef,
+              status: params.status,
+            }),
+            signal: createTimeoutSignal(5000),
+          });
+          await recordNotificationLog(params.db, {
+            order_ref: params.orderRef,
+            status: params.status,
+            channel: "sms",
+            recipient: params.customerPhone,
+            message: copy.smsText,
+            delivery_state: res.ok ? "sent" : "failed",
+            error_message: res.ok ? null : `HTTP ${res.status}`,
+          });
+        } catch (err) {
+          await recordNotificationLog(params.db, {
+            order_ref: params.orderRef,
+            status: params.status,
+            channel: "sms",
+            recipient: params.customerPhone,
+            message: copy.smsText,
+            delivery_state: "failed",
+            error_message: err instanceof Error ? err.message : String(err),
+          });
+        }
+      } else {
+        await recordNotificationLog(params.db, {
+          order_ref: params.orderRef,
+          status: params.status,
+          channel: "sms",
+          recipient: params.customerPhone,
+          message: copy.smsText,
+          delivery_state: "skipped",
+          error_message: "SMS_WEBHOOK_URL not configured",
+        });
+      }
+    }
+  } catch (err) {
+    console.error("[customer-notifications] non-fatal dispatch failure:", err);
   }
 }

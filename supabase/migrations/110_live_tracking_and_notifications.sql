@@ -40,4 +40,6 @@ ALTER TABLE public.web_order_notifications ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.web_order_notifications FROM PUBLIC, anon, authenticated;
 GRANT ALL ON public.web_order_notifications TO service_role;
 
+NOTIFY pgrst, 'reload schema';
+
 COMMIT;

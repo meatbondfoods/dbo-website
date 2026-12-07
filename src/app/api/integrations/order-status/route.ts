@@ -1,7 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 import { verifyHmacSignature } from "@/lib/server-hmac";
 import { loadSigningKeys, SyncConfigError } from "@/lib/sync-config";
-import { buildOrderUpdate, statusPayloadSchema } from "@/lib/orderStatusSync";
+import {
+  persistOrderStatusWithFallback,
+  selectExistingOrder,
+  statusPayloadSchema,
+} from "@/lib/orderStatusSync";
 import { dispatchCustomerOrderNotification } from "@/lib/customer-notifications";
 
 export const dynamic = "force-dynamic";
@@ -77,42 +81,38 @@ export async function POST(req: Request) {
 
   try {
     const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: existingRow } = await db
-      .from("web_orders")
-      .select("id, status, step_timestamps, delivery_phone, customer_email, rider_name, rider_phone")
-      .eq("order_ref", payload.orderRef)
-      .maybeSingle();
+    const { row: existingRow, error: selectErr } = await selectExistingOrder(db as any, payload.orderRef);
+    if (selectErr) {
+      console.warn("[order-status] pre-update lookup warning:", selectErr.message);
+    }
 
     const existingSteps =
       existingRow && typeof existingRow.step_timestamps === "object" && existingRow.step_timestamps !== null
         ? (existingRow.step_timestamps as Record<string, string>)
         : null;
 
-    const updateDoc = buildOrderUpdate(payload, new Date(), existingSteps);
-    let { data, error } = await db
-      .from("web_orders")
-      .update(updateDoc)
-      .eq("order_ref", payload.orderRef)
-      .select("id");
+    const { data, error, droppedColumns } = await persistOrderStatusWithFallback({
+      db: db as any,
+      payload,
+      now: new Date(),
+      existingStepTimestamps: existingSteps,
+    });
 
-    // Backward-compatible fallback if migration 110 columns do not yet exist in production DB
-    if (error && /column .* does not exist/i.test(error.message)) {
-      const minimalUpdate = buildOrderUpdate({
-        orderRef: payload.orderRef,
-        status: payload.status,
-        paymentStatus: payload.paymentStatus,
-      });
-      const retry = await db
-        .from("web_orders")
-        .update(minimalUpdate)
-        .eq("order_ref", payload.orderRef)
-        .select("id");
-      data = retry.data;
-      error = retry.error;
+    if (droppedColumns.length > 0) {
+      console.warn(
+        `[order-status] stored ${payload.orderRef} (${payload.status}) without missing column(s): ${droppedColumns.join(", ")}`,
+      );
     }
 
     if (error) {
-      console.error("[order-status] web_orders update failed:", error.message);
+      console.error("[order-status] web_orders update failed:", {
+        orderRef: payload.orderRef,
+        status: payload.status,
+        code: error.code ?? null,
+        message: error.message ?? null,
+        details: error.details ?? null,
+        hint: error.hint ?? null,
+      });
       return Response.json({ error: "Could not store the order status" }, { status: 503 });
     }
     if (!data || data.length === 0) {
@@ -120,15 +120,19 @@ export async function POST(req: Request) {
     }
 
     if (existingRow?.status !== payload.status) {
-      await dispatchCustomerOrderNotification({
-        db,
-        orderRef: payload.orderRef,
-        status: payload.status,
-        customerEmail: existingRow?.customer_email ?? null,
-        customerPhone: existingRow?.delivery_phone ?? null,
-        riderName: payload.rider?.name ?? existingRow?.rider_name ?? null,
-        riderPhone: payload.rider?.phone ?? existingRow?.rider_phone ?? null,
-      });
+      try {
+        await dispatchCustomerOrderNotification({
+          db,
+          orderRef: payload.orderRef,
+          status: payload.status,
+          customerEmail: existingRow?.customer_email ?? null,
+          customerPhone: existingRow?.delivery_phone ?? null,
+          riderName: payload.rider?.name ?? existingRow?.rider_name ?? null,
+          riderPhone: payload.rider?.phone ?? existingRow?.rider_phone ?? null,
+        });
+      } catch (notifyErr) {
+        console.error("[order-status] non-fatal notification dispatch error:", notifyErr);
+      }
     }
   } catch (err) {
     console.error("[order-status] database update exception:", err);

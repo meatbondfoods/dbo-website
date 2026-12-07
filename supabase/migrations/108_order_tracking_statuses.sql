@@ -28,4 +28,6 @@ ALTER TABLE public.web_orders
     'dispatched', 'delivered', 'on_hold', 'rejected', 'cancelled'
   ));
 
+NOTIFY pgrst, 'reload schema';
+
 COMMIT;
